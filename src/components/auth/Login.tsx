@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotifications } from '../../contexts/NotificationContext';
+import { auth } from '../../firebase/config';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -17,16 +18,27 @@ const Login: React.FC = () => {
     e.preventDefault();
     setIsLoading(true);
 
+    // Debug: Log Firebase connection info
+    console.log('=== FIREBASE DEBUG INFO ===');
+    console.log('Firebase Auth object:', auth);
+    console.log('Current domain:', window.location.hostname);
+    console.log('Current URL:', window.location.href);
+    console.log('Attempting auth with mode:', isRegisterMode ? 'register' : 'login');
+
     try {
       if (isRegisterMode) {
         await register(email, password);
         addNotification('success', 'Registration successful! You can now sign in.');
-        setIsRegisterMode(false); // Switch back to login mode after successful registration
+        setIsRegisterMode(false);
       } else {
         await login(email, password);
         addNotification('success', 'Successfully logged in!');
       }
     } catch (error: any) {
+      console.error('=== AUTH ERROR DETAILS ===');
+      console.error('Error code:', error.code);
+      console.error('Error message:', error.message);
+      console.error('Full error:', error);
       addNotification('error', error.message || (isRegisterMode ? 'Registration failed.' : 'Login failed. Please try again.'));
     } finally {
       setIsLoading(false);
